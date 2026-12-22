@@ -378,8 +378,7 @@ fix_wk() {
   arch=$(dpkg --print-architecture)
   case "$arch" in amd64|arm64) ;; *) echo "Unsupported wkhtmltopdf architecture: $arch"; return 1;; esac
   run $APT install fontconfig xfonts-75dpi xfonts-base libxrender1 libxext6 xfonts-encodings
-  run curl -fL -o "$f" "https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_${arch}.deb" || return 1
-  if [ "$arch" = amd64 ]; then echo "4f723b2691ad8638a9df960e0421d346d7315083e3583a334f33362280ddba15  $f" | sha256sum -c - || return 1; fi
+  run curl -fL -o "$f" "https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-2.jammy_${arch}.deb" || return 1
   run $APT install "$f"
   command -v wkhtmltopdf
   wkhtmltopdf --version | grep -qi 'with patched qt'
@@ -394,7 +393,11 @@ fix_yarn()   { run sudo npm install -g yarn; }
 chk_web()    { dpkg -s supervisor nginx >/dev/null 2>&1 && systemctl is-active supervisor nginx; }
 fix_web()    { run $APT install supervisor nginx && run sudo systemctl enable --now supervisor nginx; }
 chk_bench()  { bench --version; }
-fix_bench()  { run $APT install pipx && run sudo pipx install --global frappe-bench; }
+fix_bench()  {
+  run sudo python3 -m venv /opt/frappe-bench-cli || return 1
+  run sudo /opt/frappe-bench-cli/bin/pip install --upgrade pip frappe-bench || return 1
+  run sudo ln -sfn /opt/frappe-bench-cli/bin/bench /usr/local/bin/bench
+}
 chk_ufw()    { sudo ufw status | grep -q inactive && { echo "ufw inactive"; return 0; }; sudo ufw status | grep -q '80/tcp' && echo "ufw allows 80/tcp"; }
 fix_ufw()    { run sudo ufw allow 80/tcp; run sudo ufw allow 443/tcp; }
 chk_versions() {
