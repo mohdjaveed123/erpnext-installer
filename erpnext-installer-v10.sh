@@ -313,7 +313,7 @@ fix_conflicts(){ run sudo systemctl disable --now apache2 2>/dev/null; true; }
 # STEP 4 - INSTALL REQUIRED SOFTWARE
 ########################################################################
 BASE_PKGS="curl wget git ca-certificates gnupg openssl software-properties-common build-essential cron \
-libffi-dev libssl-dev pkg-config xvfb libfontconfig1 cloud-guest-utils ufw"
+libffi-dev libssl-dev pkg-config python3-venv xvfb libfontconfig1 cloud-guest-utils ufw"
 chk_base()   { dpkg -s $BASE_PKGS >/dev/null 2>&1; }
 fix_base()   { run $APT update; run $APT install $BASE_PKGS; }
 PYTHON_BIN=""
