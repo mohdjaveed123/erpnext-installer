@@ -377,7 +377,11 @@ fix_wk() {
   local arch f=/tmp/wkhtmltox.deb
   arch=$(dpkg --print-architecture)
   case "$arch" in amd64|arm64) ;; *) echo "Unsupported wkhtmltopdf architecture: $arch"; return 1;; esac
-  run $APT install fontconfig xfonts-75dpi xfonts-base libxrender1 libxext6 xfonts-encodings
+  if [ "$OS_VERSION" = "22.04" ]; then
+    run $APT install fontconfig xfonts-75dpi xfonts-base libxrender1 libxext6 xfonts-encodings libssl3 libpng16-16
+  else
+    run $APT install fontconfig xfonts-75dpi xfonts-base libxrender1 libxext6 xfonts-encodings libssl3t64 libpng16-16t64
+  fi
   run curl -fL -o "$f" "https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-2.jammy_${arch}.deb" || return 1
   run $APT install "$f"
   command -v wkhtmltopdf
